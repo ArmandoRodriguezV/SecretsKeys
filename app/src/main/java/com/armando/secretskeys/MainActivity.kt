@@ -1,7 +1,7 @@
 package com.armando.secretskeys
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import android.view.MotionEvent
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.biometric.BiometricManager
@@ -9,6 +9,7 @@ import androidx.biometric.BiometricPrompt
 import androidx.biometric.BiometricPrompt.AuthenticationCallback
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import com.armando.secretskeys.app.core.InactivityManager
 import com.armando.secretskeys.app.di.DependenceInjections
 import com.armando.secretskeys.app.presentation.SecretScreen
 import com.armando.secretskeys.ui.theme.SecretsKeysTheme
@@ -23,6 +24,11 @@ class MainActivity : FragmentActivity() {
       )
       enableEdgeToEdge()
       auth()
+   }
+
+   override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
+      InactivityManager.userInteracted()
+      return super.dispatchTouchEvent(ev)
    }
 
    private fun auth() {
@@ -54,11 +60,17 @@ class MainActivity : FragmentActivity() {
       biometricPrompt.authenticate(promptInfo)
    }
 
+   override fun onDestroy() {
+      super.onDestroy()
+      InactivityManager.stopTracking()
+   }
+
    private fun showMainContent() {
       setContent {
          SecretsKeysTheme {
             SecretScreen()
          }
       }
+      InactivityManager.startTracking()
    }
 }
